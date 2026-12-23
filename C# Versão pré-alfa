@@ -1,0 +1,73 @@
+using UnityEngine;
+using UnityEngine.UI;
+using Photon.Pun; // Usamos Photon para multiplayer simples
+
+public class JogoGuerra : MonoBehaviourPunCallbacks
+{
+    [Header("HUD")]
+    public Text textoVida;
+    public Text textoMunicao;
+    public Text textoEquipe;
+    public Image barraVida;
+    
+    [Header("Cores do Logo")]
+    public Color corVermelho = Color.red;
+    public Color corVerde = Color.green;
+    public Color corPreto = Color.black;
+
+    private int vida = 100;
+    private int municao = 30;
+
+    void Start()
+    {
+        AtualizarHUD();
+    }
+
+    void Update()
+    {
+        if (Input.GetMouseButtonDown(0))
+        {
+            Atirar();
+        }
+    }
+
+    void Atirar()
+    {
+        if (municao > 0)
+        {
+            municao--;
+            AtualizarHUD();
+        }
+    }
+
+    public void ReceberDano(int dano)
+    {
+        vida -= dano;
+        AtualizarHUD();
+    }
+
+    void AtualizarHUD()
+    {
+        textoVida.text = "VIDA: " + vida;
+        textoMunicao.text = "MUNIÇÃO: " + municao;
+        barraVida.fillAmount = vida / 100f;
+        
+        // Cor da barra de vida (verde = saudável, vermelho = ferido)
+        if (vida > 50)
+            barraVida.color = corVerde;
+        else
+            barraVida.color = corVermelho;
+    }
+
+    // Multiplayer — Entrar em sala
+    public void EntrarSala(string nomeSala)
+    {
+        PhotonNetwork.JoinRoom(nomeSala);
+    }
+
+    public override void OnJoinedRoom()
+    {
+        Debug.Log("✅ Entrou na sala multiplayer!");
+    }
+}
+
