@@ -1,0 +1,85 @@
+
+@app.route("/remover/<int:jogo_id>", methods=["POST"])
+def remover(jogo_id):
+    cart = session.get("cart", {})
+    cart.pop(str(jogo_id), None)
+    session["cart"] = cart
+    return redirect(url_for("carrinho"))
+
+@app.route("/finalizar", methods=["POST"])
+def finalizar():
+    if not session.get("cliente"):
+        flash("Entre com seu nome para simular a finalização do pedido.")
+        return redirect(url_for("login"))
+    session["cart"] = {}
+    flash("Pedido demonstrativo concluído! Nenhum pagamento foi realizado.")
+    return redirect(url_for("home"))
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        nome = request.form.get("nome", "").strip()
+        if nome:
+            session["cliente"] = nome
+            flash(f"Bem-vindo(a), {nome}! Login demonstrativo realizado.")
+            return redirect(url_for("home"))
+        flash("Informe seu nome.")
+    content = """
+    <main class="wrap"><div class="panel" style="max-width:480px;margin:auto"><h1>Entrar na GREEN GAMES</h1>
+    <p class="muted">Acesso demonstrativo: não há conta real nem senha armazenada.</p>
+    <form method="post"><label>Nome</label><input name="nome" required placeholder="Seu nome" style="margin:8px 0 16px">
+    <label>E-mail (opcional)</label><input type="email" name="email" placeholder="voce@email.com" style="margin:8px 0 16px">
+    <button class="btn">Entrar</button></form></div></main>"""
+    return page(content)
+
+@app.route("/sair")
+def sair():
+    session.pop("cliente", None)
+    flash("Você saiu da conta demonstrativa.")
+    return redirect(url_for("home"))
+
+if __name__ == "__main__":
+    print("GREEN GAMES disponível em http://127.0.0.1:5000")
+    app.run(debug=True)
+@app.route("/remover/<int:jogo_id>", methods=["POST"])
+def remover(jogo_id):
+    cart = session.get("cart", {})
+    cart.pop(str(jogo_id), None)
+    session["cart"] = cart
+    return redirect(url_for("carrinho"))
+
+@app.route("/finalizar", methods=["POST"])
+def finalizar():
+    if not session.get("cliente"):
+        flash("Entre com seu nome para simular a finalização do pedido.")
+        return redirect(url_for("login"))
+    session["cart"] = {}
+    flash("Pedido demonstrativo concluído! Nenhum pagamento foi realizado.")
+    return redirect(url_for("home"))
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        nome = request.form.get("nome", "").strip()
+        if nome:
+            session["cliente"] = nome
+            flash(f"Bem-vindo(a), {nome}! Login demonstrativo realizado.")
+            return redirect(url_for("home"))
+        flash("Informe seu nome.")
+    content = """
+    <main class="wrap"><div class="panel" style="max-width:480px;margin:auto"><h1>Entrar na GREEN GAMES</h1>
+    <p class="muted">Acesso demonstrativo: não há conta real nem senha armazenada.</p>
+    <form method="post"><label>Nome</label><input name="nome" required placeholder="Seu nome" style="margin:8px 0 16px">
+    <label>E-mail (opcional)</label><input type="email" name="email" placeholder="voce@email.com" style="margin:8px 0 16px">
+    <button class="btn">Entrar</button></form></div></main>"""
+    return page(content)
+
+@app.route("/sair")
+def sair():
+    session.pop("cliente", None)
+    flash("Você saiu da conta demonstrativa.")
+    return redirect(url_for("home"))
+
+if __name__ == "__main__":
+    print("GREEN GAMES disponível em http://127.0.0.1:5000")
+    app.run(debug=True)
