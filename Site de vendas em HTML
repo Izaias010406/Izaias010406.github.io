@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Site de vendas para teste</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f4f6;
+    color: #222;
+}
+
+header {
+    background: #171717;
+    color: white;
+    padding: 22px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+header h1 { font-size: 23px; }
+
+button {
+    cursor: pointer;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.login { background: #e53935; color: white; }
+
+.pesquisa {
+    background: white;
+    padding: 25px 5%;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+input, select {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    flex: 1;
+    min-width: 150px;
+}
+
+.buscar { background: #222; color: white; }
+
+main {
+    padding: 30px 5%;
+    min-height: 65vh;
+}
+
+h2 { margin-bottom: 25px; }
+
+.produtos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow: 0 2px 10px #00000012;
+}
+
+.card img {
+    width: 100%;
+    height: 190px;
+    object-fit: contain;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.card h3 { margin-bottom: 8px; }
+
+.preco {
+    color: #d32f2f;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.detalhes {
+    width: 100%;
+    background: #222;
+    color: white;
+    margin-top: 10px;
+}
+
+.galeria {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+}
+
+.galeria img {
+    width: 100px;
+    height: 90px;
+    object-fit: contain;
+    background: white;
+    border: 1px solid #ddd;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.produto-detalhe {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+}
+
+.imagem-principal {
+    width: 100%;
+    max-width: 450px;
+    height: 300px;
+    object-fit: contain;
+}
+
+.voltar {
+    background: #555;
+    color: white;
+    margin-bottom: 20px;
+}
+
+footer {
+    background: #c62828;
+    color: white;
+    text-align: center;
+    padding: 30px 10px;
+    margin-top: 40px;
+}
+
+footer p { margin: 8px; }
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0009;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+.modal-conteudo {
+    background: white;
+    padding: 30px;
+    width: 90%;
+    max-width: 380px;
+    border-radius: 10px;
+}
+
+.modal-conteudo input {
+    width: 100%;
+    margin: 10px 0;
+}
+
+.fechar { background: #ddd; }
+
+@media(max-width: 600px) {
+    header { justify-content: center; text-align: center; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🛒 Site de vendas para teste</h1>
+    <button class="login" onclick="abrirLogin()">Login / Entrar</button>
+</header>
+
+<section class="pesquisa">
+    <input type="text" id="pesquisa"
+    placeholder="Pesquisar produtos...">
+
+    <select id="categoria">
+        <option value="">Todas as categorias</option>
+        <option value="Acessórios">Acessórios</option>
+        <option value="Rede">Rede</option>
+        <option value="Monitores">Monitores</option>
+        <option value="Hardware">Hardware</option>
+    </select>
+
+    <select id="precoMax">
+        <option value="">Todos os preços</option>
+        <option value="100">Até R$ 100</option>
+        <option value="300">Até R$ 300</option>
+        <option value="1000">Até R$ 1.000</option>
+        <option value="6000">Até R$ 6.000</option>
+    </select>
+
+    <button class="buscar" onclick="filtrar()">Pesquisar</button>
+</section>
+
+<main id="conteudo">
+    <h2>Produtos disponíveis</h2>
+    <div class="produtos" id="listaProdutos"></div>
+</main>
+
+<div class="modal" id="modalLogin">
+    <div class="modal-conteudo">
+        <h2>Login do cliente</h2>
+        <input type="email" id="email" placeholder="Seu e-mail">
+        <input type="password" id="senha" placeholder="Sua senha">
+        <button class="login" onclick="entrar()">Entrar</button>
+        <button class="fechar" onclick="fecharLogin()">Fechar</button>
+        <p id="mensagem"></p>
+    </div>
+</div>
+
+<footer>
+    <h3>Vendas para teste LTDA</h3>
+    <p>CNPJ: 12.345.678/0001-90 (fictício)</p>
+    <p>Telefone: (11) 91234-5678 (fictício)</p>
+    <p>© 2026 - Todos os direitos reservados.</p>
+</footer>
+
+<script>
+
+const produtos = [
+{
+    id: 1,
+    nome: "Cabo de Rede",
+    categoria: "Rede",
+    preco: 25,
+    unidade: "por metro",
+    imagens: [
+        "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600",
+        "https://images.unsplash.com/photo-1551703599-6b3e8379aa8b?w=600",
+        "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600"
+    ],
+    especificacoes: [
+        "Tipo: Cabo Ethernet",
+        "Conexão: RJ45",
+        "Uso: Redes de computadores",
+        "Venda: Por metro"
+    ]
+},
+{
+    id: 2,
+    nome: "Roteador",
+    categoria: "Rede",
+    preco: 50,
+    imagens: [
+        "https://images.unsplash.com/photo-1606904825846-647eb07f5be2?w=600",
+        "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?w=600",
+        "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=600"
+    ],
+    especificacoes: [
+        "Tipo: Roteador Wi-Fi",
+        "Conexão: Ethernet",
+        "Uso: Distribuição de internet",
+        "Consulte a versão para saber a velocidade e frequência."
+    ]
+},
+{
+    id: 3,
+    nome: "Monitor",
+    categoria: "Monitores",
+    preco: 350,
+    imagens: [
+        "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=600",
+        "https://images.unsplash.com/photo-1585792180666-f7347c490ee2?w=600",
+        "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=600"
+    ],
+    especificacoes: [
+        "Tipo: Monitor de computador",
+        "Conexão: Consulte o modelo",
+        "Uso: Trabalho e jogos",
+        "Resolução e taxa de atualização: A confirmar."
+    ]
+},
+{
+    id: 4,
+    nome: "Teclado",
+    categoria: "Acessórios",
+    preco: 120,
+    imagens: [
+        "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600",
+        "https://images.unsplash.com/photo-1595225476474-87563907a212?w=600",
+        "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?w=600"
+    ],
+    especificacoes: [
+        "Tipo: Teclado para computador",
+        "Conexão: Consulte o modelo",
+        "Uso: Digitação e jogos",
+        "Layout: A confirmar."
+    ]
+},
+{
+    id: 5,
+    nome: "Placa de vídeo RTX 5060",
+    categoria: "Hardware",
+    preco: 5400,
+    imagens: [
+        "https://images.unsplash.com/photo-1591488320449-011701bb6704?w=600",
+        "https://images.unsplash.com/photo-1587202372634-32705e3bf49c?w=600",
+        "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=600"
+    ],
+    especificacoes: [
+        "Modelo: NVIDIA GeForce RTX 5060",
+        "Memória: 8 GB GDDR7",
+        "Arquitetura: NVIDIA Blackwell",
+        "Tecnologias: Ray Tracing e DLSS 4",
+        "Interface: PCI Express"
+    ]
+}
+];
+
+function formatar(valor) {
+    return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+}
+
+function mostrarProdutos(lista = produtos) {
+    const area = document.getElementById("listaProdutos");
+
+    area.innerHTML = "";
+
+    if (lista.length === 0) {
+        area.innerHTML = "<p>Nenhum produto encontrado.</p>";
+        return;
+    }
+
+    lista.forEach(p => {
+        area.innerHTML += `
+        <div class="card">
+            <img src="${p.imagens[0]}"
+            onclick="abrirProduto(${p.id})"
+            alt="${p.nome}">
+
+            <h3>${p.nome}</h3>
+
+            <p class="preco">
+                ${formatar(p.preco)}
+                ${p.unidade ? "/ metro" : ""}
+            </p>
+
+            <button class="detalhes"
+            onclick="abrirProduto(${p.id})">
+                Ver especificações
+            </button>
+        </div>`;
+    });
+}
+
+function filtrar() {
+    const termo = document.getElementById("pesquisa")
+        .value.toLowerCase();
+
+    const categoria = document.getElementById("categoria").value;
+
+    const limite = document.getElementById("precoMax").value;
+
+    const resultado = produtos.filter(p =>
+        p.nome.toLowerCase().includes(termo) &&
+        (!categoria || p.categoria === categoria) &&
+        (!limite || p.preco <= Number(limite))
+    );
+
+    mostrarProdutos(resultado);
+}
+
+function abrirProduto(id) {
+    const p = produtos.find(item => item.id === id);
+
+    location.hash = "produto-" + id;
+
+    document.getElementById("conteudo").innerHTML = `
+        <button class="voltar" onclick="voltar()">
+            ← Voltar aos produtos
+        </button>
+
+        <div class="produto-detalhe">
+            <h2>${p.nome}</h2>
+
+            <img class="imagem-principal"
+            id="imagemPrincipal"
+            src="${p.imagens[0]}">
+
+            <div class="galeria">
+                ${p.imagens.map(img => `
+                    <img src="${img}"
+                    onclick="trocarImagem('${img}')">
+                `).join("")}
+            </div>
+
+            <h2 class="preco">
+                ${formatar(p.preco)}
+                ${p.unidade ? "/ metro" : ""}
+            </h2>
+
+            <h3>Especificações técnicas</h3>
+
+            <ul>
+                ${p.especificacoes.map(item =>
+                    `<li>${item}</li>`
+                ).join("")}
+            </ul>
+
+            <button class="login"
+            onclick="alert('Produto selecionado para teste!')">
+                Selecionar produto
+            </button>
+        </div>
+    `;
+}
+
+function trocarImagem(imagem) {
+    document.getElementById("imagemPrincipal").src = imagem;
+}
+
+function voltar() {
+    history.pushState(null, "", location.pathname);
+    document.getElementById("conteudo").innerHTML = `
+        <h2>Produtos disponíveis</h2>
+        <div class="produtos" id="listaProdutos"></div>
+    `;
+    mostrarProdutos();
+}
+
+function abrirLogin() {
+    document.getElementById("modalLogin").style.display = "flex";
+}
+
+function fecharLogin() {
+    document.getElementById("modalLogin").style.display = "none";
+}
+
+function entrar() {
+    const email = document.getElementById("email").value;
+    const senha = document.getElementById("senha").value;
+
+    if (email && senha) {
+        document.getElementById("mensagem").innerText =
+            "Login demonstrativo realizado!";
+    } else {
+        document.getElementById("mensagem").innerText =
+            "Preencha o e-mail e a senha.";
+    }
+}
+
+// Pesquisa ao pressionar Enter
+document.getElementById("pesquisa").addEventListener(
+    "keydown", function(event) {
+        if (event.key === "Enter") filtrar();
+    }
+);
+
+// Atualização automática dos filtros
+document.getElementById("categoria").addEventListener(
+    "change", filtrar
+);
+
+document.getElementById("precoMax").addEventListener(
+    "change", filtrar
+);
+
+// Abrir produto diretamente pela URL
+function verificarRota() {
+    const match = location.hash.match(/^#produto-(\d+)$/);
+
+    if (match) {
+        const p = produtos.find(item => item.id === Number(match[1]));
+        if (p) abrirProduto(p.id);
+    }
+}
+
+window.addEventListener("popstate", voltar);
+
+mostrarProdutos();
+verificarRota();
+
+</script>
+
+</body>
+</html>
