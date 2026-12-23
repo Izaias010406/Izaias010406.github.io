@@ -1,0 +1,43 @@
+<header><a class="logo" href="#"><b>RED</b> BANK</a><nav><span id="hello">Olá, cliente</span><button class="outline" onclick="show('conta')">Minha conta</button></nav></header>
+<div class="layout">
+<aside>
+ <a onclick="show('inicio')">▦ Visão geral</a><a onclick="show('pix')">↗ PIX</a><a onclick="show('transferencia')">⇄ Transferências</a>
+ <a onclick="show('emprestimo')">▤ Empréstimos</a><a onclick="show('pagamento')">▣ Pagamentos</a><a onclick="show('cartoes')">▰ Cartões</a>
+ <a onclick="show('extrato')">◷ Extrato</a><a onclick="show('parceiro')">🎮 GREEN GAMES RUSH</a>
+</aside>
+<main id="app">
+ <p class="welcome">QUARTA-FEIRA • SUA VIDA FINANCEIRA EM UM SÓ LUGAR</p>
+ <section class="balance"><small>SALDO DISPONÍVEL • CONTA DEMONSTRATIVA</small><h1 id="saldo">R$ 5.280,75</h1><span>Agência 0001 • Conta 12345-6</span></section>
+ <div class="tiles">
+  <div class="tile" onclick="show('pix')"><span class="ico">↗</span><strong>Fazer PIX</strong><small class="muted">Envie valores</small></div>
+  <div class="tile" onclick="show('transferencia')"><span class="ico">⇄</span><strong>Transferir</strong><small class="muted">Outra conta</small></div>
+  <div class="tile" onclick="show('emprestimo')"><span class="ico">▤</span><strong>Empréstimo</strong><small class="muted">Simule parcelas</small></div>
+  <div class="tile" onclick="show('pagamento')"><span class="ico">▣</span><strong>Pagar conta</strong><small class="muted">Simulação</small></div>
+ </div>
+ <section class="partner"><div><small>PARCEIRO OFICIAL • BENEFÍCIOS RED BANK</small><h2>GREEN GAMES RUSH</h2><p>Entre na área gamer, confira ofertas de jogos em mídia física e conheça benefícios promocionais para clientes do RED BANK.</p></div><button onclick="show('parceiro')">Acessar benefícios</button></section>
+ <section class="panel"><h2>Movimentações recentes</h2><div id="recentes" class="muted">Carregando extrato...</div></section>
+</main></div>
+<footer>RED BANK • Banco virtual demonstrativo<br><span class="muted">Projeto educacional. Não é instituição financeira e não realiza operações bancárias reais.</span></footer>
+<script>
+const app=document.getElementById('app');
+function shell(title,body){app.innerHTML=`<button class="outline" onclick="show('inicio')">← Visão geral</button><section class="panel"><h2>${title}</h2>${body}</section>`}
+function formPage(title,desc,fields,endpoint){shell(title,`<p class="muted">${desc}</p><form onsubmit="send(event,'${endpoint}')">${fields}<button>Confirmar simulação</button></form>`)}
+function show(page){
+ if(page==='inicio'){location.reload();return}
+ if(page==='pix')formPage('PIX','Simule um envio de PIX. Nenhuma transação real será realizada.',`<label>Chave PIX / destinatário</label><input name="destino" required placeholder="E-mail, telefone ou chave aleatória"><label>Valor (R$)</label><input name="valor" type="number" min="0.01" step="0.01" required placeholder="0,00">`,'/api/pix');
+ if(page==='transferencia')formPage('Transferência','Transferência fictícia entre contas de demonstração.',`<label>Banco e destinatário</label><input name="destino" required placeholder="Banco / nome / conta"><label>Valor (R$)</label><input name="valor" type="number" min="0.01" step="0.01" required>`,'/api/transferencia');
+ if(page==='pagamento')formPage('Pagamento de contas','Área de demonstração para pagamento de uma conta.',`<label>Código ou descrição da conta</label><input name="destino" required placeholder="Ex.: Conta de energia"><label>Valor (R$)</label><input name="valor" type="number" min="0.01" step="0.01" required>`,'/api/pagamento');
+ if(page==='emprestimo')formPage('Simulador de empréstimo','Simulação ilustrativa, sem análise de crédito ou contratação. Taxa de exemplo: 2,5% ao mês.',`<label>Valor desejado (R$)</label><input name="valor" type="number" min="100" max="50000" step="0.01" required placeholder="Ex.: 3000"><label>Prazo (meses)</label><select name="meses"><option>6</option><option selected>12</option><option>18</option><option>24</option><option>36</option><option>48</option></select>`,'/api/emprestimo');
+ if(page==='cartoes')shell('Meus cartões',`<div class="partner"><div><small>CARTÃO VIRTUAL DEMONSTRATIVO</small><h2>RED BANK • VISA</h2><p>•••• •••• •••• 4821<br>CLIENTE RED BANK</p></div><strong>CRÉDITO FICTÍCIO</strong></div><p class="muted">Este cartão é apenas ilustrativo. Não possui bandeira, limite ou função de pagamento real.</p>`);
+ if(page==='conta')shell('Minha conta',`<p>Cliente: Usuário demonstrativo</p><p>Agência: 0001</p><p>Conta: 12345-6</p><p class="muted">Não informe dados bancários reais neste projeto.</p>`);
+ if(page==='extrato')shell('Extrato completo',`<div id="allstatement">Carregando...</div>`);
+ if(page==='parceiro')shell('GREEN GAMES RUSH • Loja parceira',`<div class="partner"><div><small>CLUBE DE VANTAGENS RED BANK</small><h2>GREEN GAMES RUSH</h2><p>Uma área dedicada aos clientes do banco: catálogo de jogos em mídia física, campanhas promocionais e cashback demonstrativo.</p><p><b>Benefício de teste:</b> 5% de cashback fictício em compras elegíveis.</p><a class="btn" href="http://localhost:5000" target="_blank" rel="noopener">Abrir loja GREEN GAMES RUSH ↗</a></div></div><p class="muted">O botão abre a loja parceira em outra aba. Para funcionar, execute também o projeto da loja em http://localhost:5000. O cashback é apenas uma demonstração, não gera crédito real.</p>`);
+}
+async function send(ev,path){ev.preventDefault();const data=new URLSearchParams(new FormData(ev.target));const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:data});const d=await r.json();notice(d.mensagem||d.erro);if(r.ok&&path!='/api/emprestimo')refresh()}
+function notice(msg){let n=document.getElementById('notice');if(!n){n=document.createElement('div');n.id='notice';app.prepend(n)}n.style.display='block';n.textContent=msg}
+async function refresh(){const d=await (await fetch('/api/state')).json();document.getElementById('saldo').textContent=d.saldo;const html=d.extrato.length?d.extrato.slice(0,5).map(x=>`<div class="row"><div><b>${x.tipo}</b><br><small class="muted">${x.descricao} • ${x.data}</small></div><b class="negative">${x.valor}</b></div>`).join(''):'Nenhuma movimentação até agora.';let el=document.getElementById('recentes');if(el)el.innerHTML=html;let all=document.getElementById('allstatement');if(all)all.innerHTML=d.extrato.length?d.extrato.map(x=>`<div class="row"><div><b>${x.tipo}</b><br><small class="muted">${x.descricao} • ${x.data}</small></div><b class="negative">${x.valor}</b></div>`).join(''):'Nenhuma movimentação.'}
+refresh();
+</script>
+</body></html>
+""";
+}
